@@ -1,17 +1,17 @@
-// Prueba aislada del lector PN532 por I2C (M2). Tambien sirve para M4:
-// pasar cada tag del tablero y apuntar su UID para board.json.
+// Isolated test of the PN532 reader over I2C (M2). Also useful for M4:
+// place each board tag on the reader and note its UID for board.json.
 //
-// Esperado por serie:
-//   - al arrancar: version del firmware del PN532
-//   - al acercar un tag: "UID: 04A1B2C3" (y el LED se enciende mientras haya tag)
-//   - al retirarlo: "removed"
+// Expected on serial:
+//   - at boot: PN532 firmware version
+//   - when a tag is placed: "UID: 04A1B2C3" (the LED stays on while the tag is there)
+//   - when it is removed: "removed"
 #include <Arduino.h>
 #include <Wire.h>
 #include <Adafruit_PN532.h>
 #include "config.h"
 
-// Sin pines IRQ ni RESET (el ESP-01 no tiene pines libres): la libreria
-// consulta el estado del PN532 por I2C.
+// No IRQ or RESET pins (the ESP-01 has no free pins): the library polls the
+// PN532 status over I2C.
 Adafruit_PN532 nfc(-1, -1, &Wire);
 
 static String uidToHex(const uint8_t *uid, uint8_t len) {
@@ -30,8 +30,8 @@ void setup() {
   digitalWrite(PIN_LED, LED_OFF);
   Serial.println("\n[test_pn532] start");
 
-  // Wire.begin(sda, scl) fija los pines por defecto; la libreria luego llama
-  // a Wire.begin() sin argumentos y reutiliza estos.
+  // Wire.begin(sda, scl) sets the default pins; the library then calls
+  // Wire.begin() without arguments and reuses them.
   Wire.begin(PIN_I2C_SDA, PIN_I2C_SCL);
   nfc.begin();
   Wire.setClock(I2C_CLOCK_HZ);
@@ -40,7 +40,7 @@ void setup() {
   uint32_t version = nfc.getFirmwareVersion();
   if (!version) {
     Serial.println("PN532 no encontrado. Revisa cableado y que el switch este en I2C.");
-    while (true) {  // parpadeo rapido = error
+    while (true) {  // fast blink = error
       digitalWrite(PIN_LED, !digitalRead(PIN_LED));
       delay(100);
     }

@@ -1,10 +1,10 @@
-// Prueba aislada del LED (M2).
-// Esperado: LED parpadea 500 ms on / 500 ms off y por serie sale "LED on/off".
+// Isolated LED test (M2).
+// Expected: the LED blinks 500 ms on / 500 ms off and "LED on/off" is printed on serial.
 #include <Arduino.h>
 #include "config.h"
 
 void setup() {
-  // Serial solo-TX: libera RX (GPIO3) para usarlo como salida del LED.
+  // TX-only serial: frees RX (GPIO3) to drive the LED.
   Serial.begin(SERIAL_BAUD, SERIAL_8N1, SERIAL_TX_ONLY);
   pinMode(PIN_LED, OUTPUT);
   digitalWrite(PIN_LED, LED_OFF);
