@@ -1,0 +1,6 @@
+{
+  "name": "ESP-01",
+  "author": "Last Meeple Standing",
+  "pins": ["GND", "GPIO2", "GPIO0", "RX", "VCC", "RST", "CH_PD", "TX"],
+  "controls": []
+}

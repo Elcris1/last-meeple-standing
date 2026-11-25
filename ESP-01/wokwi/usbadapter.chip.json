@@ -1,0 +1,6 @@
+{
+  "name": "USB-ESP01 Adapter",
+  "author": "Last Meeple Standing",
+  "pins": ["5V", "GND", "3V3", "TX"],
+  "controls": []
+}

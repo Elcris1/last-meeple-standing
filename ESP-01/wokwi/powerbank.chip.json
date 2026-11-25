@@ -1,0 +1,6 @@
+{
+  "name": "Powerbank",
+  "author": "Last Meeple Standing",
+  "pins": ["5V", "GND"],
+  "controls": []
+}

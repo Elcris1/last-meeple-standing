@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "author": "Last Meeple Standing",
+  "editor": "wokwi",
+  "parts": [
+    { "type": "chip-powerbank",  "id": "pb",   "top": -260, "left": 60,   "attrs": {} },
+    { "type": "chip-usbadapter", "id": "usb",  "top": -140, "left": 60,   "attrs": {} },
+    { "type": "chip-pn532",      "id": "nfc",  "top": 0,    "left": -120, "attrs": {} },
+    { "type": "chip-esp01",      "id": "esp",  "top": 0,    "left": 120,  "attrs": {} },
+    { "type": "wokwi-resistor",  "id": "r1",   "top": 140,  "left": 0,    "attrs": { "value": "330" } },
+    { "type": "wokwi-led",       "id": "led1", "top": 110,  "left": -110, "attrs": { "color": "red" } }
+  ],
+  "connections": [
+    [ "pb:5V",     "usb:5V",    "red",    [] ],
+    [ "pb:GND",    "usb:GND",   "black",  [] ],
+
+    [ "usb:3V3",   "esp:VCC",   "red",    [] ],
+    [ "usb:3V3",   "esp:CH_PD", "red",    [] ],
+    [ "usb:GND",   "esp:GND",   "black",  [] ],
+    [ "esp:TX",    "usb:TX",    "yellow", [] ],
+
+    [ "usb:3V3",   "nfc:VCC",   "red",    [] ],
+    [ "usb:GND",   "nfc:GND",   "black",  [] ],
+    [ "esp:GPIO0", "nfc:SDA",   "green",  [] ],
+    [ "esp:GPIO2", "nfc:SCL",   "blue",   [] ],
+
+    [ "esp:RX",    "r1:2",      "orange", [] ],
+    [ "r1:1",      "led1:A",    "orange", [] ],
+    [ "led1:C",    "usb:GND",   "black",  [] ]
+  ],
+  "dependencies": {}
+}
