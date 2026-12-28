@@ -33,7 +33,8 @@ Design principles:
 3. **Event-driven, asynchronous by default.** Nobody polls. Every component
    reacts to messages.
 4. **Small payloads for small devices.** The ESP-01 has ~40 KB of free heap,
-   so meeples only subscribe to their own LED topic, never to the full state.
+   so meeples only subscribe to their own LED topic and the controller status,
+   never to the full state.
 
 Hardware per component (from the LAB kit 26/27):
 
@@ -107,7 +108,8 @@ Subscriptions per component:
 
 ## 3. Message anatomy
 
-All payloads are UTF-8 JSON objects. Common fields:
+All payloads are UTF-8 JSON objects, except `lms/meeple/{id}/log`, which is
+plain text meant to be read by people. Common fields:
 
 | Field | Type | Meaning |
 |---|---|---|
@@ -123,6 +125,12 @@ stably for 300 ms) or removed:
 { "seq": 17, "uid": "04A1B2C3", "ts": 51234 }
 { "seq": 18, "uid": null,       "ts": 53010 }
 ```
+The meeple also publishes its current tag (or `null`) every time it connects to
+the broker, with a new `seq`, because a change made while offline could not be
+sent. The controller must therefore treat a tag as a report of where the meeple
+is, not always as a move: **a `uid` that matches the meeple's current logical
+cell is never a move nor an error**, it only sets `placed: true`.
+
 The controller translates `uid` to a cell with the board map
 (`game-controller/config/board.json`, milestone M4):
 ```json
@@ -172,7 +180,8 @@ The meeple has a single red LED, so every pattern is an on/off timing:
 | `winner` | game over, this meeple won | fast blink for 5 s, then steady |
 
 The meeple also has local LED states that need no message: fast blink while it
-is connecting to Wi-Fi/MQTT, and steady on for 1 s when a tag is read.
+is connecting to Wi-Fi/MQTT or the controller is offline, and steady on for 1 s
+when a tag is read.
 
 **Base LED** (local, no topic): steady = connected to the controller;
 blinking = game paused or controller offline; off = no Wi-Fi.
@@ -424,10 +433,10 @@ sequenceDiagram
 | Double or stale action | `seen_rev`, `seq`, menu lock | Menu locked until the answer arrives; the controller rejects actions from an old turn or not in `turn.options`. |
 | Base menu shows options that are no longer valid | new `rev` | Menu rebuilt on every new state; the controller validates every action again. |
 | Malformed JSON / missing fields | schema validation in the controller | Message discarded and logged; never crashes the controller. |
-| ESP-01 memory limits | — | Meeple only subscribes to its own LED topic; payloads < 100 bytes. |
+| ESP-01 memory limits | — | Meeple only subscribes to its own LED topic and `lms/controller/status`; payloads < 100 bytes (`log` < 128). |
 | `game/state` (~600 B) arrives in several TCP chunks | partial payload in the callback | AsyncMqttClient delivers big messages in fragments (`index`, `total`): the base joins them in a buffer before parsing the JSON. |
-| QoS 2 in-flight messages use RAM on the ESP-01 | — | Meeple payloads are < 100 B and it only has one subscription, so few messages are pending at a time. |
-| ESP-01 / ESP32 need time to start (kit warning) and boot in any order | — | Retry Wi-Fi and MQTT with backoff; retained messages make boot order irrelevant (§4.1). |
+| QoS 2 in-flight messages use RAM on the ESP-01 | — | Meeple payloads are < 100 B and it only has two low-traffic subscriptions, so few messages are pending at a time. |
+| ESP-01 / ESP32 need time to start (kit warning) and boot in any order | — | Wi-Fi reconnects automatically (handled by the ESP SDK) and MQTT is retried with backoff; retained messages make boot order irrelevant (§4.1). |
 | No serial debug on the meeple (TX/RX pin used for the LED) | — | Debug text on `lms/meeple/{id}/log`. |
 | Powerbank turns off under low current draw | meeple LWT fires | Test the kit powerbanks with the meeple running; the game pauses (row 1) if it happens. |
 | Network / broker setup at the demo | — | Broker on the PC, fixed IP on the ad hoc LAN, configured in one header file per firmware. |
