@@ -12,6 +12,10 @@ class TagReader {
   // uid gets the UID in hex ("04A1B2C3"), or empty if the tag was removed.
   bool changed(String &uid);
 
+  // false until the PN532 works and has had time to detect a tag. Before that,
+  // "no tag" only means that we do not know yet.
+  bool isReady() const;
+
  private:
   bool connect();
   String readUid();  // "" if there is no tag
@@ -21,6 +25,7 @@ class TagReader {
   Adafruit_PN532 _nfc{NO_PIN, NO_PIN, &Wire};
   bool _connected = false;
   uint32_t _lastConnectTry = 0;
+  uint32_t _connectedAt = 0;
 
   String _seenUid;        // last UID read
   uint32_t _seenSince = 0;

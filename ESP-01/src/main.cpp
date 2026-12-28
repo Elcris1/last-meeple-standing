@@ -37,10 +37,11 @@ void stopUnknownChip(uint32_t chipId) {
 }
 
 // Publishes the tag when it changes and republishes it after every reconnect,
-// in case the last message was lost while offline.
+// in case the last message was lost while offline (protocol.md §3.1).
 void sendTagIfNeeded() {
   if (network.justConnected()) tagSent = false;
   if (!network.isConnected()) return;
+  if (!tagReader.isReady()) return;  // do not report a false "removed" at boot
   if (tagSent && tagUnderMeeple == lastSentTag) return;
 
   if (network.sendTag(tagUnderMeeple)) {

@@ -22,7 +22,12 @@ bool TagReader::connect() {
   _nfc.SAMConfig();
   network.log("PN532 firmware %d.%d", (int)(version >> 16) & 0xFF,
               (int)(version >> 8) & 0xFF);
+  _connectedAt = millis();
   return true;
+}
+
+bool TagReader::isReady() const {
+  return _connected && millis() - _connectedAt >= TAG_REMOVE_MS;
 }
 
 String TagReader::readUid() {
