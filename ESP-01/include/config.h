@@ -56,7 +56,7 @@ struct MeepleIdEntry {
 };
 
 static const MeepleIdEntry MEEPLE_IDS[] = {
-  { 0x000000, "m1" },  // TODO: set the real Chip ID of each ESP-01
+  { 0xBF1D67, "m1" },  // TODO: set the real Chip ID of each ESP-01
   { 0x000000, "m2" },
   { 0x000000, "m3" },
   { 0x000000, "m4" },
