@@ -39,7 +39,7 @@ void setup() {
 
   uint32_t version = nfc.getFirmwareVersion();
   if (!version) {
-    Serial.println("PN532 no encontrado. Revisa cableado y que el switch este en I2C.");
+    Serial.println("PN532 not found. Check the wiring and that the switch is set to I2C.");
     while (true) {  // fast blink = error
       digitalWrite(PIN_LED, !digitalRead(PIN_LED));
       delay(100);
@@ -51,7 +51,7 @@ void setup() {
                 (int)((version >> 8) & 0xFF));
 
   nfc.SAMConfig();
-  Serial.println("Esperando tags...");
+  Serial.println("Waiting for tags...");
 }
 
 void loop() {

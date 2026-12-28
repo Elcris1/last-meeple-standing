@@ -6,7 +6,7 @@
 #if __has_include("secrets.h")
 #include "secrets.h"
 #else
-#error "Falta include/secrets.h: copia include/secrets.example.h y rellenalo"
+#error "Missing include/secrets.h: copy include/secrets.example.h and fill it in"
 #endif
 
 static const char CONTROLLER_TOPIC[] = "lms/controller/status";
@@ -45,7 +45,7 @@ void MeepleNetwork::begin(const String &meepleId) {
   _mqtt.onConnect([this](bool sessionPresent) { handleConnect(sessionPresent); });
 
   _mqtt.onDisconnect([this](AsyncMqttClientDisconnectReason reason) {
-    Serial.printf("MQTT desconectado (motivo %d)\n", (int)reason);
+    Serial.printf("MQTT disconnected (reason %d)\n", (int)reason);
     _controllerOnline = false;  // known again from the retained message on reconnect
   });
 
@@ -54,7 +54,7 @@ void MeepleNetwork::begin(const String &meepleId) {
                          size_t index, size_t total) {
     // Meeple messages are < 100 B: they should never arrive fragmented.
     if (index != 0 || length != total) {
-      log("mensaje troceado ignorado en %s", topic);
+      log("fragmented message ignored on %s", topic);
       return;
     }
     handleMessage(topic, payload, length);
@@ -69,7 +69,7 @@ void MeepleNetwork::update() {
   if (WiFi.status() != WL_CONNECTED || _mqtt.connected()) return;
   if ((int32_t)(millis() - _nextConnectTry) < 0) return;
 
-  Serial.printf("MQTT conectando (siguiente intento en %lu ms)\n",
+  Serial.printf("MQTT connecting (next attempt in %lu ms)\n",
                 (unsigned long)_retryDelay);
   _mqtt.connect();
   _nextConnectTry = millis() + _retryDelay;
@@ -95,7 +95,7 @@ void MeepleNetwork::handleConnect(bool sessionPresent) {
   _mqtt.subscribe(CONTROLLER_TOPIC, QOS_EXACTLY_ONCE);
   sendStatus();
   _justConnected = true;
-  log("MQTT conectado (sesion %s)", sessionPresent ? "recuperada" : "nueva");
+  log("MQTT connected (%s session)", sessionPresent ? "resumed" : "new");
 }
 
 void MeepleNetwork::sendStatus() {
@@ -109,7 +109,7 @@ void MeepleNetwork::handleMessage(const char *topic, const char *payload,
                                   size_t length) {
   JsonDocument json;
   if (deserializeJson(json, payload, length)) {
-    log("JSON invalido en %s", topic);
+    log("invalid JSON on %s", topic);
     return;
   }
 
@@ -119,11 +119,11 @@ void MeepleNetwork::handleMessage(const char *topic, const char *payload,
     const char *name = json["pattern"];
     LedPattern pattern;
     if (!parseLedPattern(name, pattern)) {
-      log("led: patron desconocido '%s'", name ? name : "");
+      log("led: unknown pattern '%s'", name ? name : "");
       return;
     }
     if (rev < _lastLedRev) {  // old message arriving late (§5.3)
-      log("led: ignorado rev %ld < %ld", rev, _lastLedRev);
+      log("led: ignored rev %ld < %ld", rev, _lastLedRev);
       return;
     }
     _lastLedRev = rev;
@@ -133,7 +133,7 @@ void MeepleNetwork::handleMessage(const char *topic, const char *payload,
   } else if (strcmp(topic, CONTROLLER_TOPIC) == 0) {
     // { "online": true }
     _controllerOnline = json["online"] | false;
-    log("controlador %s", _controllerOnline ? "online" : "offline");
+    log("controller %s", _controllerOnline ? "online" : "offline");
   }
 }
 

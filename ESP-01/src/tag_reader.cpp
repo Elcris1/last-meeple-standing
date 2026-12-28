@@ -16,7 +16,7 @@ bool TagReader::connect() {
 
   uint32_t version = _nfc.getFirmwareVersion();
   if (!version) {
-    network.log("PN532 no encontrado, reintento en %d ms", PN532_RETRY_MS);
+    network.log("PN532 not found, retrying in %d ms", PN532_RETRY_MS);
     return false;
   }
   _nfc.SAMConfig();

@@ -28,7 +28,7 @@ const char *findMeepleId(uint32_t chipId) {
 // Without an id we do not know which topics to use: keep reporting on serial.
 void stopUnknownChip(uint32_t chipId) {
   while (true) {
-    Serial.printf("chip id %06X no esta en MEEPLE_IDS (config.h)\n", chipId);
+    Serial.printf("chip id %06X is not in MEEPLE_IDS (config.h)\n", chipId);
     for (int i = 0; i < 20; i++) {
       digitalWrite(PIN_LED, i % 2 ? LED_ON : LED_OFF);
       delay(100);
@@ -59,7 +59,7 @@ void setup() {
 
   const char *meepleId = findMeepleId(chipId);
   if (!meepleId) stopUnknownChip(chipId);
-  Serial.printf("[meeple] soy %s\n", meepleId);
+  Serial.printf("[meeple] id %s\n", meepleId);
 
   network.onLedPattern([](LedPattern pattern) { led.show(pattern); });
   network.begin(meepleId);
@@ -76,7 +76,7 @@ void loop() {
       led.flash();
       network.log("tag: %s", uid.c_str());
     } else {
-      network.log("tag retirado");
+      network.log("tag removed");
     }
   }
 
