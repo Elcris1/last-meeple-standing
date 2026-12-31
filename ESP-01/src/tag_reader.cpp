@@ -71,10 +71,12 @@ bool TagReader::changed(String &uid) {
   if (_seenUid == _currentUid) return false;
 
   // A new tag must be seen steadily for TAG_STABLE_MS before accepting it
-  // (avoids partial reads while the meeple is being slid).
+  // (avoids partial reads while the meeple is being slid). It must also be
+  // under the reader right now: a single read while passing over a cell does
+  // not count.
   bool removed = _seenUid.length() == 0;
   bool stable = now - _seenSince >= TAG_STABLE_MS;
-  if (!removed && !stable) return false;
+  if (!removed && (!stable || read.length() == 0)) return false;
 
   _currentUid = _seenUid;
   uid = _currentUid;
